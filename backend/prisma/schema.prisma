@@ -1,0 +1,96 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Plan {
+  FREE
+  CREATOR
+  PRO
+  AGENCY
+}
+
+enum Platform {
+  YOUTUBE
+  TIKTOK
+  INSTAGRAM
+}
+
+enum ContentStatus {
+  IDEIA
+  ROTEIRO
+  GRAVANDO
+  EDITANDO
+  PRONTO
+  PUBLICADO
+}
+
+model User {
+  id         String    @id @default(uuid())
+  name       String
+  email      String    @unique
+  password   String?
+  plan       Plan      @default(FREE)
+  channels   Channel[]
+  ideas      Idea[]
+  scripts    Script[]
+  contents   Content[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Channel {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id])
+  platform     Platform
+  channelName  String
+  createdAt    DateTime  @default(now())
+}
+
+model Idea {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  title       String
+  description String
+  tags        String[]
+  scripts     Script[]
+  createdAt   DateTime  @default(now())
+}
+
+model Script {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  ideaId      String
+  idea        Idea     @relation(fields: [ideaId], references: [id])
+  scriptText  String
+  createdAt   DateTime @default(now())
+}
+
+model Content {
+  id          String        @id @default(uuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  title       String
+  status      ContentStatus @default(IDEIA)
+  publishDate DateTime?
+  analytics   Analytics[]
+  createdAt   DateTime      @default(now())
+}
+
+model Analytics {
+  id          String   @id @default(uuid())
+  contentId   String
+  content     Content  @relation(fields: [contentId], references: [id])
+  views       Int      @default(0)
+  likes       Int      @default(0)
+  comments    Int      @default(0)
+  retention   Decimal  @default(0.0)
+  recordedAt  DateTime @default(now())
+}
